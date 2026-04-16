@@ -1,7 +1,5 @@
 numpy
-opencv-python
 Pillow
 tqdm
-huggingface-hub
 gradio
 openvino

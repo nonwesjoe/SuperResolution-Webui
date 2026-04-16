@@ -1,6 +1,5 @@
 import os 
 from PIL import Image
-import numpy as np
 from RealESRGAN import RealESRGAN
 
 def main() -> int:

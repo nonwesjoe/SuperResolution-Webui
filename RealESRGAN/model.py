@@ -1,9 +1,7 @@
 import os
 from PIL import Image
 import numpy as np
-import cv2
 import openvino as ov
-from huggingface_hub import hf_hub_url
 
 from .utils import pad_reflect, split_image_into_overlapping_patches, stich_together, \
                    unpad_image

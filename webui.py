@@ -1,45 +1,18 @@
 import os
-from PIL import Image
 import gradio as gr
 from RealESRGAN import RealESRGAN
-from huggingface_hub import hf_hub_download
-
-# Define model configurations matching those in RealESRGAN/model.py
-HF_MODELS = {
-    2: dict(
-        repo_id='sberbank-ai/Real-ESRGAN',
-        filename='RealESRGAN_x2.pth',
-    ),
-    4: dict(
-        repo_id='sberbank-ai/Real-ESRGAN',
-        filename='RealESRGAN_x4.pth',
-    ),
-    8: dict(
-        repo_id='sberbank-ai/Real-ESRGAN',
-        filename='RealESRGAN_x8.pth',
-    ),
-}
 
 def load_real_esrgan_model(scale):
     print(f"Loading RealESRGAN OpenVINO model with scale {scale}...")
     model = RealESRGAN(scale=scale)
     
-    # Ensure weights directory exists
-    os.makedirs('weights', exist_ok=True)
-    
-    config = HF_MODELS.get(scale)
-    if not config:
-        raise ValueError(f"Unsupported scale: {scale}")
-
-    # Check local OpenVINO weights first
-    ov_filename = config['filename'].replace('.pth', '.xml')
-    local_weights_path = f"weights/{ov_filename}"
+    # Check local OpenVINO weights
+    local_weights_path = f"weights/RealESRGAN_x{scale}.xml"
     
     if not os.path.exists(local_weights_path):
-        raise FileNotFoundError(f"OpenVINO model not found at {local_weights_path}. Please convert PyTorch models to OpenVINO first.")
+        raise FileNotFoundError(f"OpenVINO model not found at {local_weights_path}.")
         
     print(f"Using local OpenVINO weights: {local_weights_path}")
-            
     model.load_weights(local_weights_path)
     return model
 
@@ -63,7 +36,7 @@ with gr.Blocks(title="Real-ESRGAN WebUI") as demo:
     # 🖼️ Real-ESRGAN 图片超分辨率 WebUI
     
     基于 [Real-ESRGAN](https://github.com/ai-forever/Real-ESRGAN) 的超分工具。
-    支持 x2, x4, x8 倍率放大。首次使用会自动下载模型权重。
+    支持 x2, x4, x8 倍率放大。本项目已全面迁移至 OpenVINO 进行加速推理。
     """)
     
     with gr.Row():
