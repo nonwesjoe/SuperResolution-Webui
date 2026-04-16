@@ -1,5 +1,4 @@
 import os
-import torch
 from PIL import Image
 import gradio as gr
 from RealESRGAN import RealESRGAN
@@ -22,9 +21,8 @@ HF_MODELS = {
 }
 
 def load_real_esrgan_model(scale):
-    device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
-    print(f"Loading RealESRGAN model with scale {scale} on {device}...")
-    model = RealESRGAN(device, scale=scale)
+    print(f"Loading RealESRGAN OpenVINO model with scale {scale}...")
+    model = RealESRGAN(scale=scale)
     
     # Ensure weights directory exists
     os.makedirs('weights', exist_ok=True)
@@ -33,27 +31,16 @@ def load_real_esrgan_model(scale):
     if not config:
         raise ValueError(f"Unsupported scale: {scale}")
 
-    # Check local weights first
-    local_weights_path = f"weights/{config['filename']}"
+    # Check local OpenVINO weights first
+    ov_filename = config['filename'].replace('.pth', '.xml')
+    local_weights_path = f"weights/{ov_filename}"
     
-    if os.path.exists(local_weights_path):
-        weights_path = local_weights_path
-        print(f"Using local weights: {weights_path}")
-    else:
-        print(f"Downloading weights for scale {scale} from HuggingFace...")
-        try:
-            # Download to cache and get path
-            downloaded_path = hf_hub_download(
-                repo_id=config['repo_id'],
-                filename=config['filename']
-            )
-            weights_path = downloaded_path
-            print(f"Weights downloaded to: {weights_path}")
-        except Exception as e:
-            print(f"Error downloading weights: {e}")
-            raise gr.Error(f"Failed to download model weights: {e}")
+    if not os.path.exists(local_weights_path):
+        raise FileNotFoundError(f"OpenVINO model not found at {local_weights_path}. Please convert PyTorch models to OpenVINO first.")
+        
+    print(f"Using local OpenVINO weights: {local_weights_path}")
             
-    model.load_weights(weights_path, download=False)
+    model.load_weights(local_weights_path)
     return model
 
 def process_image(image, scale):
